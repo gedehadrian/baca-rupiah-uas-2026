@@ -1,0 +1,9 @@
+.venv/
+.ultralytics/
+.vercel/
+artifacts/
+**/node_modules/
+**/dist/
+web/public/models/
+web/_local_qa/
+__pycache__/
