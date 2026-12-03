@@ -29,7 +29,9 @@ let lastClip
 let voiceRequest = 0
 let busy = false
 
-const models = fetch('/models/models.json').then(response => {
+const useUasModel = new URLSearchParams(window.location.search).get('model') === 'uas'
+const modelConfig = useUasModel ? '/models/uas.json' : '/models/models.json'
+const models = fetch(modelConfig, { cache: 'no-cache' }).then(response => {
   if (!response.ok) throw new Error('File konfigurasi model belum tersedia.')
   return response.json()
 }).catch(error => ({ error }))
@@ -213,7 +215,8 @@ run.addEventListener('click', async () => {
     }
     const m2 = await detect(image, config.m2)
     paint('m2', image, m2)
-    const strong = m2.boxes.filter(box => box.score >= (config.m2.speechThreshold ?? 0.60))
+    const strong = m2.boxes.filter(box =>
+      box.score >= (config.m2.speechThresholds?.[box.label] ?? config.m2.speechThreshold ?? 0.60))
     const value = strong.length === 1 ? nominal(strong[0].label) : null
     lastPhrase = phrases[value] || (strong.length > 1 ? 'Arahkan kamera ke satu lembar uang saja.' : unclear)
     lastClip = phrases[value] ? String(value) : strong.length > 1 ? 'multiple' : 'unclear'

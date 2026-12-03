@@ -1,0 +1,12 @@
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: idr_1000
+  1: idr_2000
+  2: idr_5000
+  3: idr_10000
+  4: idr_20000
+  5: idr_50000
+  6: idr_75000
+  7: idr_100000

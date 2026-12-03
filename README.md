@@ -1,35 +1,30 @@
 # Baca Rupiah
 
-Demo Cloud Computing UAS. Aplikasi menampilkan deteksi YOLO26n COCO (M0) dan model
-nominal Rupiah (M2) pada foto atau cuplikan kamera yang sama. Browser membacakan
-nominal ketika satu deteksi M2 melewati ambang audio.
+Baca Rupiah mendeteksi delapan pecahan uang kertas, dari Rp1.000 sampai
+Rp100.000, termasuk Rp75.000. Aplikasi membandingkan YOLO26n COCO (M0) dan
+model Rupiah (M2) pada input yang sama. Inferensi berjalan di browser.
+Satu deteksi yang melewati ambang suara dapat dibacakan dalam bahasa Indonesia.
 
-[Buka demo Baca Rupiah](https://baca-rupiah-uas-2026.vercel.app/)
+- [Buka aplikasi delapan kelas](https://baca-rupiah-uas-2026.vercel.app/)
+- [Tonton video presentasi final](https://github.com/gedehadrian/baca-rupiah-uas-2026/releases/download/uas-2026/video-presentasi-baca-rupiah-8-kelas.mp4)
+- [Unduh PDF laporan delapan kelas](https://github.com/gedehadrian/baca-rupiah-uas-2026/releases/download/uas-2026/laporan-uas-baca-rupiah.pdf)
+- [Lihat semua berkas rilis](https://github.com/gedehadrian/baca-rupiah-uas-2026/releases/tag/uas-2026)
 
-## Data dan hasil
+## Hasil versi delapan kelas
 
-Dataset proyek menyiapkan 1.293 foto train, 106 foto validasi, dan 150 foto
-test yang cocok dengan unggahan tim. Salah satu varian M2 dilatih dengan 1.203
-foto train. Set demo 30 foto berasal dari sesi publik terpisah. Dataset foto
-dan manifest disimpan dalam bundel lokal. Lima kelasnya Rp1.000, Rp2.000,
-Rp5.000, Rp10.000, dan Rp20.000. Rasio foto kandidat tim pada dataset proyek
-adalah 293/1.549 (18,92%). Atribusi data publik ada di data card.
+Model ini dilatih ulang pada 1.771 gambar, divalidasi pada 149 gambar, dan
+dievaluasi pada 184 foto. mAP50 M2 **87,64%** dan mAP50–95 **74,90%**.
+Evaluasi aturan suara menghasilkan 117 nominal benar, 10 keliru, dan 57
+permintaan mengambil foto ulang. Data uji Rp75.000 terbatas pada empat foto.
+Metrik per pecahan dan log pelatihan tersedia di direktori `hasil`.
 
-| Model | Precision | Recall | mAP50 | mAP50–95 |
-| --- | ---: | ---: | ---: | ---: |
-| M0 | 0.00% | 0.00% | 0.00% | 0.00% |
-| M1 | 39.54% | 59.63% | 65.35% | 62.86% |
-| M2 | 67.09% | 68.82% | 74.93% | 66.24% |
+Versi lima kelas terdahulu memakai 150 foto uji. Hasil mAP50–95 M2 pada
+eksperimen tersebut adalah 66,24%. [Buka mode lima kelas](https://baca-rupiah-uas-2026.vercel.app/?model=uas).
 
-M2 dipilih dari rata-rata dua seed pada validasi. Pilihan akhir memakai
-varian **Tambahan publik awal** pada seed **42**.
-Precision M0 pada kelas nominal diberi nol sebagai konvensi karena tidak
-ada kelas target COCO. Bobot M0 tetap menggunakan label COCO aslinya.
+## Jalankan web di laptop
 
-## Demo lokal
-
-Salin isi direktori `web_models` dari bundel Model Baca Rupiah ke
-`web/public/models`. Jalankan:
+Unduh [model delapan kelas](https://github.com/gedehadrian/baca-rupiah-uas-2026/releases/download/uas-2026/model-baca-rupiah-8-kelas.zip),
+lalu salin isi folder `web_models` ke `web/public/models`.
 
 ```powershell
 cd web
@@ -37,22 +32,23 @@ npm ci
 npm run dev
 ```
 
-Kamera membutuhkan localhost atau HTTPS. Hosting statis memakai keluaran
-`npm run build`. Prediksi dilakukan di browser.
+Pemakaian kamera membutuhkan localhost atau HTTPS. Build statis tersedia
+melalui `npm run build`. Aplikasi tidak mengunggah foto untuk inferensi.
 
-## Pelatihan dan evaluasi
+## Alur pelatihan
 
-Gunakan Python, PyTorch dengan CUDA, Ultralytics 8.4.225, Pillow dan ONNX.
-Versi yang dipakai pada laptop adalah Python 3.14 dan PyTorch 2.11 CUDA 12.8.
-Ekstrak Dataset YOLO Baca Rupiah pada direktori kerja. Simpan bobot
-`M0_yolo26n.pt` dari bundel model sebagai `artifacts/weights/yolo26n.pt`.
+`prepare_rupiah8.py` menyusun split delapan kelas dari dataset lima kelas,
+arsip anotasi proyek, dan referensi sisi depan serta belakang Rp75.000.
+Siapkan manifesto sumber proyek dan label sebelum menjalankan skrip persiapan.
+`periksa_dataset.py` memeriksa pasangan gambar dan label. Pelatihan memakai
+Ultralytics 8.4.225, PyTorch CUDA, 12 epoch, ukuran 640, batch 16, dan seed 42.
+Bobot awal adalah M2 lima kelas yang tersedia di bundel model sebelumnya.
 
 ```powershell
-python periksa_dataset.py dataset_uas --demo demo_uas
-python reproduce_uas.py --dataset dataset_uas --output artifacts/reproduksi_uas
-python evaluasi_uas.py --data dataset_uas --demo demo_uas --runs artifacts/reproduksi_uas/runs --web-assets
+python periksa_dataset.py artifacts/dataset_rupiah8
+python train_rupiah8.py --initial path/to/M2_best.pt
+python evaluate_rupiah8.py --export
 ```
 
-Setiap percobaan berjalan dengan 6 epoch dan batch 8. Rincian konfigurasi,
-hasil per epoch, evaluasi, dan galeri tersedia pada bukti lokal.
-Sumber publik utama adalah [Uang rupiah versi 4](https://universe.roboflow.com/project-lca4e/uang-rupiah-oyrxk-qkrud/dataset/4), CC BY 4.0.
+Jalankan ekspor setelah menyalin model ONNX dan berkas konfigurasi dari
+bundel model agar mode lima kelas tetap tersedia.

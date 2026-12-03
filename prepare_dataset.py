@@ -42,7 +42,7 @@ def entries(archive):
                   if "/images/" in name and name.lower().endswith(IMAGE_EXTENSIONS))
 
 
-def annotations(archive, entry, classes):
+def annotations(archive, entry, classes, target_classes=NOMINALS):
     label = entry.replace("/images/", "/labels/").rsplit(".", 1)[0] + ".txt"
     result = []
     for line in archive.read(label).decode("utf-8-sig").splitlines():
@@ -50,7 +50,7 @@ def annotations(archive, entry, classes):
             continue
         index, *coordinates = line.split()
         nominal = classes[int(index)]
-        if nominal not in NOMINALS:
+        if nominal not in target_classes:
             return None
         numbers = list(map(float, coordinates))
         if len(numbers) == 4:
@@ -104,7 +104,7 @@ def spread(items, count):
     return [items[i * len(items) // count] for i in range(count)]
 
 
-def write_sample(archive, entry, boxes, split, output, source, number):
+def write_sample(archive, entry, boxes, split, output, source, number, target_classes=NOMINALS):
     filename = f"{split}_{number:04d}"
     with archive.open(entry) as handle, Image.open(handle) as original:
         image = ImageOps.exif_transpose(original).convert("RGB")
@@ -112,7 +112,7 @@ def write_sample(archive, entry, boxes, split, output, source, number):
         image.save(output / "images" / split / (filename + ".jpg"), quality=92)
     label = output / "labels" / split / (filename + ".txt")
     label.write_text("".join(
-        f"{NOMINALS.index(nominal)} {x:.8f} {y:.8f} {width:.8f} {height:.8f}\n"
+        f"{target_classes.index(nominal)} {x:.8f} {y:.8f} {width:.8f} {height:.8f}\n"
         for nominal, x, y, width, height in boxes
     ), encoding="utf-8")
     return [split, filename + ".jpg", source, Path(archive.filename).name, entry,

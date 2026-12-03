@@ -4,6 +4,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -13,6 +14,14 @@ from prepare_dataset import NOMINALS, original_key
 
 
 def check(directory, splits):
+    spec = directory / "data.yaml"
+    if spec.is_file():
+        labels = re.findall(r"^\s+(\d+):\s+idr_(\d+)\s*$",
+                            spec.read_text(encoding="utf-8"), re.MULTILINE)
+        mapping = {int(index): nominal for index, nominal in labels}
+        nominals = tuple(mapping[i] for i in range(len(mapping))) if mapping else NOMINALS
+    else:
+        nominals = NOMINALS
     with (directory / "sources.csv").open(encoding="utf-8", newline="") as handle:
         source = {(row["split"], row["file"]): row for row in csv.DictReader(handle)}
     seen_names = {}
@@ -41,13 +50,13 @@ def check(directory, splits):
             for line in lines:
                 cls, x, y, w, h = map(float, line.split())
                 if not (
-                    cls.is_integer() and 0 <= cls < len(NOMINALS)
+                    cls.is_integer() and 0 <= cls < len(nominals)
                     and w > 0 and h > 0
                     and -1e-7 <= x - w / 2 < x + w / 2 <= 1 + 1e-7
                     and -1e-7 <= y - h / 2 < y + h / 2 <= 1 + 1e-7
                 ):
                     raise ValueError(f"Kotak/kelas di luar batas: {labels[key]}: {line}")
-                objects[NOMINALS[int(cls)]] += 1
+                objects[nominals[int(cls)]] += 1
         report[split] = {"images": len(photos), "empty": empty, "objects": dict(objects)}
     if len(source) != sum(part["images"] for part in report.values()):
         raise ValueError("Jumlah sumber pada manifest tidak cocok dengan jumlah gambar.")
