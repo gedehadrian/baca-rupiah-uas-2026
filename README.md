@@ -7,7 +7,7 @@ Satu deteksi yang melewati ambang suara dapat dibacakan dalam bahasa Indonesia.
 
 - [Buka aplikasi delapan kelas](https://baca-rupiah-uas-2026.vercel.app/)
 - [Tonton video presentasi final](https://github.com/gedehadrian/baca-rupiah-uas-2026/releases/download/uas-2026/video-presentasi-baca-rupiah-8-kelas.mp4)
-- [Unduh PDF laporan delapan kelas](https://github.com/gedehadrian/baca-rupiah-uas-2026/releases/download/uas-2026/laporan-uas-baca-rupiah.pdf)
+- [Unduh PDF laporan delapan kelas](https://github.com/gedehadrian/baca-rupiah-uas-2026/releases/download/uas-2026/laporan-uas-baca-rupiah-8-kelas.pdf)
 - [Lihat semua berkas rilis](https://github.com/gedehadrian/baca-rupiah-uas-2026/releases/tag/uas-2026)
 
 ## Hasil versi delapan kelas
